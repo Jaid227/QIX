@@ -133,16 +133,114 @@
   .ctl-btn.on{background:var(--accent);color:#fff;border-color:transparent}
   html[data-theme="dark"] .ctl-btn.on{color:#06251c}
   .hint{font-size:12.5px;color:var(--muted);line-height:1.5;flex:1 1 240px}
-  .dpad{display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px 52px;gap:5px;flex:none}
-  .dpad button{
-    border-radius:14px;border:1px solid var(--line);background:var(--panel);font-size:21px;font-weight:900;
-    box-shadow:var(--shadow);min-height:52px;touch-action:none;user-select:none;-webkit-user-select:none;
+  /* ---------- Controles táctiles: palanca de arrastre + botón de trazo ----------
+     Flotan sobre el juego (position:fixed) para jugar con los dos pulgares:
+     uno en la palanca y el otro en el botón ✎ TRAZO. Su posición, tamaño y
+     transparencia se configuran en el panel 🎮 y se guardan en el navegador. */
+  .touch-ctl{
+    position:fixed;z-index:70;transform:translate(-50%,-50%);
+    touch-action:none;user-select:none;-webkit-user-select:none;
+    -webkit-tap-highlight-color:transparent;
   }
-  .dpad button:active{background:var(--accent);color:#fff}
-  .dpad .up{grid-column:2;grid-row:1}.dpad .left{grid-column:1;grid-row:2}
-  .dpad .mid{grid-column:2;grid-row:2;display:grid;place-items:center;font-size:17px;background:var(--panel2)}
-  .dpad .right{grid-column:3;grid-row:2}.dpad .down{grid-column:2;grid-row:3}
-  @media (min-width:820px){ .dpad{opacity:.92} }
+  body.ctl-config-open .touch-ctl,body.ctl-editing .touch-ctl{z-index:90}
+  .touch-ctl.hidden{display:none}
+  #joyBase{
+    border-radius:50%;border:2px solid rgba(255,255,255,.55);
+    background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.20),rgba(10,22,38,.42) 68%);
+    box-shadow:0 10px 28px rgba(0,0,0,.38),inset 0 0 0 6px rgba(255,255,255,.08);
+    backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
+  }
+  #joyBase .joy-arrows{
+    position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;
+    color:rgba(255,255,255,.75);font-size:1.05em;font-weight:900;letter-spacing:.55em;text-indent:.55em;
+  }
+  #joyKnob{
+    position:absolute;left:50%;top:50%;width:46%;height:46%;border-radius:50%;
+    transform:translate(-50%,-50%);pointer-events:none;
+    background:radial-gradient(circle at 38% 32%,#ffffff,var(--accent) 72%);
+    border:2px solid rgba(255,255,255,.85);
+    box-shadow:0 6px 18px rgba(0,0,0,.42);
+    display:grid;place-items:center;font-size:1.25em;
+  }
+  #joyBase.active{border-color:var(--accent2)}
+  .ctl-tag{
+    position:absolute;left:50%;bottom:-1.55em;transform:translateX(-50%);
+    font-size:.72em;font-weight:900;letter-spacing:.8px;white-space:nowrap;
+    color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.75);pointer-events:none;display:none;
+  }
+  body.ctl-editing .ctl-tag{display:block}
+  body.ctl-editing .touch-ctl{outline:3px dashed var(--accent2);outline-offset:5px;cursor:grab}
+  body.ctl-editing .touch-ctl:active{cursor:grabbing}
+  #traceBtn{
+    border-radius:50%;border:3px solid rgba(255,255,255,.65);padding:0;
+    background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.22),rgba(10,22,38,.5) 72%);
+    color:#fff;box-shadow:0 10px 28px rgba(0,0,0,.4);
+    backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.05;
+    font-family:inherit;
+  }
+  #traceBtn .trace-ico{font-size:1.9em;font-weight:900;line-height:1}
+  #traceBtn .trace-name{font-size:.82em;font-weight:900;letter-spacing:1.2px}
+  #traceBtn .trace-state{font-size:.66em;font-weight:900;letter-spacing:.6px;opacity:.92}
+  #traceBtn.on{
+    background:radial-gradient(circle at 50% 35%,#ffe9a8,var(--accent2) 68%,#d9820a);
+    border-color:#fff;color:#3a2703;
+    box-shadow:0 0 0 6px rgba(242,167,27,.35),0 10px 28px rgba(0,0,0,.4);
+  }
+  #traceBtn.drawing{
+    background:radial-gradient(circle at 50% 35%,#b8ffe9,var(--accent) 68%,#06755c);
+    border-color:#fff;color:#04231b;
+    box-shadow:0 0 0 8px rgba(47,211,166,.4),0 10px 28px rgba(0,0,0,.4);
+  }
+  @media (prefers-reduced-motion:no-preference){
+    #traceBtn.on{animation:tracePulse 1.1s ease-in-out infinite alternate}
+    @keyframes tracePulse{from{box-shadow:0 0 0 4px rgba(242,167,27,.3),0 10px 28px rgba(0,0,0,.4)}
+      to{box-shadow:0 0 0 10px rgba(242,167,27,.5),0 10px 28px rgba(0,0,0,.4)}}
+  }
+  /* ---------- Panel de configuración de controles ---------- */
+  .ctl-config{
+    position:fixed;z-index:95;left:50%;top:max(10px,env(safe-area-inset-top,0px));
+    transform:translateX(-50%);width:min(560px,94vw);max-height:min(72dvh,640px);overflow:auto;
+    background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);
+    padding:18px;display:none;
+  }
+  .ctl-config.show{display:block}
+  .ctl-config h3{margin:0;font-size:19px}
+  .ctl-config .ctl-head{display:flex;align-items:center;gap:10px}
+  .ctl-config .ctl-head .icon-btn{margin-left:auto;flex:none}
+  .ctl-config p{font-size:13.5px;line-height:1.5;color:var(--muted);margin:9px 0}
+  .ctl-config label{display:block;font-size:13px;font-weight:900;margin:15px 0 7px}
+  .ctl-config label .val{color:var(--accent)}
+  .ctl-config select{
+    width:100%;min-height:46px;border-radius:11px;border:1px solid var(--line);
+    background:var(--panel2);padding:7px 9px;font-weight:700;
+  }
+  .ctl-config input[type="range"]{width:100%;min-height:40px;accent-color:var(--accent)}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .seg button{
+    min-height:58px;border-radius:13px;border:2px solid var(--line);background:var(--panel2);
+    font-weight:900;padding:9px;line-height:1.3;text-align:center;
+  }
+  .seg button small{display:block;font-weight:700;color:var(--muted);font-size:12px;margin-top:3px}
+  .seg button.active{border-color:var(--accent);background:var(--panel);box-shadow:inset 0 0 0 1px var(--accent)}
+  .ctl-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .ctl-btns button{
+    flex:1 1 150px;min-height:50px;border-radius:13px;border:1px solid var(--line);
+    background:var(--panel2);font-weight:900;padding:10px;
+  }
+  .ctl-btns button.primary{background:var(--accent2);border-color:transparent;color:#3a2703}
+  .ctl-edit-bar{
+    position:fixed;z-index:96;left:50%;top:max(10px,env(safe-area-inset-top,0px));
+    transform:translateX(-50%);width:max-content;max-width:96vw;
+    display:none;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;
+    background:rgba(10,20,34,.92);color:#fff;font-weight:800;font-size:14.5px;line-height:1.35;
+    padding:11px 14px;border-radius:18px;box-shadow:var(--shadow);text-align:center;
+  }
+  .ctl-edit-bar.show{display:flex}
+  .ctl-edit-bar button{
+    min-height:46px;padding:10px 18px;border:none;border-radius:12px;font-weight:900;
+    background:var(--accent2);color:#3a2703;
+  }
   @media (max-width:560px){
     .controls{justify-content:center}
     .hint{order:3;text-align:center;flex-basis:100%}
@@ -338,7 +436,7 @@
   <div class="topbar">
     <div>
       <div class="title"><span class="q">QIX</span> Doble Imagen</div>
-      <div class="subtitle">Descubre la primera imagen… y detrás aparecerá la segunda. 15 niveles en 5 etapas de 3, cada etapa con su jefe y sus mini-enemigos. Si el termómetro 🌡️ se acaba, la imagen mala tapa la buena… y recuperarla cuesta más según el nivel y la dificultad 💀</div>
+      <div class="subtitle">Descubre la primera imagen… y detrás aparecerá la segunda. 15 niveles en 5 mundos de 3: el nivel 1 de cada mundo es el más fácil ⭐ y sube a ⭐⭐⭐, cada mundo con su jefe y sus mini-enemigos. En el celular: palanca de arrastre + botón ✎ TRAZO 🎮 Si el termómetro 🌡️ se acaba, la imagen mala tapa la buena… y recuperarla cuesta más según el nivel y la dificultad 💀</div>
     </div>
     <div class="spacer"></div>
     <button class="icon-btn" id="themeBtn" title="Modo claro / nocturno" aria-label="Cambiar modo claro o nocturno">🌙</button>
@@ -351,9 +449,9 @@
         <select id="pairSel"></select>
         <label for="diffSel">Dificultad</label>
         <select id="diffSel">
-          <option value="0">Tranquila — meta 65%</option>
-          <option value="1" selected>Normal — meta 75%</option>
-          <option value="2">Valiente — meta 82%</option>
+          <option value="0">Tranquila — meta base 65%</option>
+          <option value="1" selected>Normal — meta base 75%</option>
+          <option value="2">Valiente — meta base 82%</option>
         </select>
         <button class="menu-btn" id="up1Btn">🖼️ Subir mi imagen 1 (la de enfrente)</button>
         <button class="menu-btn" id="up2Btn">🌌 Subir mi imagen 2 (la del fondo)</button>
@@ -362,11 +460,22 @@
         <input type="file" id="file1" accept="image/*" hidden>
         <input type="file" id="file2" accept="image/*" hidden>
         <input type="file" id="fileBad" accept="image/*" hidden>
+        <button class="menu-btn" id="controlsBtnMenu">🎮 Controles táctiles: palanca, trazo, posición y tamaño</button>
         <button class="menu-btn" id="soundBtn">🔊 Sonido: activado</button>
         <button class="menu-btn" id="themeBtn2">🌙 Modo nocturno / claro</button>
         <button class="menu-btn primary" id="restartBtn">↻ Empezar de nuevo</button>
         <label>Cómo se juega</label>
         <div class="howto">
+          📱 <b>En el celular:</b> arrastra la <b>palanca</b> con un pulgar para ir
+          en la dirección que quieras (entre más la empujes, más rápido) y usa el
+          botón grande <b>✎ TRAZO</b> con el otro pulgar. El trazo puede funcionar
+          <b>manteniéndolo presionado</b> o con <b>un clic para encender el modo
+          pintar y otro clic para apagarlo</b>: se elige en
+          <b>🎮 Controles táctiles</b>, donde también acomodas la
+          <b>posición, el tamaño y la transparencia</b> de ambos controles.
+          Sin trazo, la palanca te mueve libre por lo descubierto sin salirte a lo
+          cubierto; con el trazo encendido, al salir trazas la línea.
+          <br><br>
           Sin apretar nada, quien descubre se mueve <b>libremente por toda la zona
           ya descubierta</b>, siguiendo tu puntero o las flechas.
           Para trazar la línea de una zona nueva, <b>da clic o toca en cualquier
@@ -484,28 +593,84 @@
     <div class="ctl-group">
       <button class="ctl-btn" id="pauseBtn">⏸ Pausa</button>
       <button class="ctl-btn" id="slowBtn" title="Trazar lento da doble puntos">🐢 Trazo lento ×2</button>
+      <button class="ctl-btn" id="controlsBtn" title="Palanca, botón de trazo, posición, tamaño y transparencia">🎮 Controles</button>
     </div>
     <div class="hint">
-      Muévete libre por lo descubierto siguiendo el puntero o con <b>flechas / W A S D</b>.
-      <b>Mantén clic o toque</b> para trazar una línea nueva; <b>suelta a mitad</b> y
-      regresa a toda velocidad al inicio. Teclado: mantén <b>Espacio</b> + flechas para
-      trazar · <b>Shift</b> = trazo lento ×2 · <b>P</b> = pausa.
-      En táctil: toca un punto descubierto para ir ahí, o mantén el dedo y arrastra para trazar.
+      📱 <b>Celular:</b> arrastra la <b>palanca</b> con un pulgar para ir a donde
+      quieras y enciende el <b>✎ TRAZO</b> con el otro para salir a trazar
+      (mantener presionado o un clic enciende y otro apaga, tú eliges en 🎮).
+      Sin trazo te mueves libre por lo descubierto; si apagas o sueltas el trazo
+      a mitad de línea, regresas a toda velocidad al inicio.
+      En computadora sigue igual: puntero o <b>flechas / W A S D</b>, mantén
+      <b>clic o Espacio</b> para trazar · <b>Shift</b> = trazo lento ×2 · <b>P</b> = pausa.
       🌡️ Cada cacho recupera termómetro según su tamaño: no te tardes o la imagen mala tapará por completo la buena 💀
       👾 Si un enemigo queda cubierto al conquistar, muere y da puntos; los demás se quedan en su sitio.
-    </div>
-    <div class="dpad" aria-label="Controles de dirección">
-      <button class="up" data-dir="up" aria-label="Arriba">▲</button>
-      <button class="left" data-dir="left" aria-label="Izquierda">◀</button>
-      <button class="mid" id="traceBtn" aria-label="Mantener apretado para trazar" title="Mantén apretado para trazar">✎</button>
-      <button class="right" data-dir="right" aria-label="Derecha">▶</button>
-      <button class="down" data-dir="down" aria-label="Abajo">▼</button>
     </div>
   </div>
 
   <footer>
     <a href="https://jaid227.github.io/EntropiaDigital/" target="_blank" rel="noopener">→ © 2026 Mandrágora Entrópica | Desarrollo Web Estratégico ←</a>
   </footer>
+</div>
+
+
+<!-- ---------- Controles táctiles flotantes: palanca + botón de trazo ---------- -->
+<div class="touch-ctl hidden" id="joyBase" role="application"
+     aria-label="Palanca de arrastre: arrastra con el pulgar para moverte en la dirección que quieras">
+  <div class="joy-arrows" aria-hidden="true">▲<br>◀&nbsp;&nbsp;▶<br>▼</div>
+  <div id="joyKnob" aria-hidden="true">🧭</div>
+  <div class="ctl-tag">PALANCA</div>
+</div>
+<button class="touch-ctl hidden" id="traceBtn" aria-pressed="false"
+        aria-label="Botón de trazo: enciende el modo pintar para trazar una línea nueva">
+  <span class="trace-ico" aria-hidden="true">✎</span>
+  <span class="trace-name">TRAZO</span>
+  <span class="trace-state" id="traceState">APAGADO</span>
+  <span class="ctl-tag">BOTÓN DE TRAZO</span>
+</button>
+
+<!-- ---------- Configuración de controles táctiles ---------- -->
+<div class="ctl-config" id="ctlConfig" role="dialog" aria-label="Configuración de controles táctiles">
+  <div class="ctl-head">
+    <h3>🎮 Controles táctiles</h3>
+    <button class="icon-btn" id="ctlClose" aria-label="Cerrar configuración de controles">✕</button>
+  </div>
+  <p>Un pulgar en la <b>palanca</b> para moverte y el otro en el botón
+     <b>✎ TRAZO</b> para pintar. Aquí eliges cómo funciona el trazo y acomodas
+     la <b>posición, el tamaño y la transparencia</b> de los controles.
+     Todo se guarda solo en este navegador.</p>
+  <label>Botón ✎ TRAZO: ¿cómo se usa?</label>
+  <div class="seg" role="group" aria-label="Modo del botón de trazo">
+    <button type="button" id="ctlModeHold">✋ Mantener presionado
+      <small>Trazas solo mientras lo mantienes; al soltar a mitad de línea regresas al inicio.</small></button>
+    <button type="button" id="ctlModeToggle">👆 Un clic enciende / otro apaga
+      <small>Un toque enciende el modo pintar y queda encendido; otro toque lo apaga.</small></button>
+  </div>
+  <label for="ctlShow">Mostrar la palanca y el botón de trazo</label>
+  <select id="ctlShow">
+    <option value="auto">Automático (en celular y pantallas táctiles)</option>
+    <option value="always">Siempre visibles</option>
+    <option value="never">Ocultos (solo teclado y mouse)</option>
+  </select>
+  <label for="ctlSize">Tamaño de los controles · <span class="val" id="ctlSizeVal">100%</span></label>
+  <input type="range" id="ctlSize" min="70" max="165" step="5" value="100"
+         aria-label="Tamaño de los controles">
+  <label for="ctlTransp">Transparencia · <span class="val" id="ctlTranspVal">12%</span></label>
+  <input type="range" id="ctlTransp" min="0" max="70" step="2" value="12"
+         aria-label="Transparencia de los controles">
+  <div class="ctl-btns">
+    <button type="button" id="ctlEditPos">✋ Editar posición<br><small>arrastra cada control a donde quieras</small></button>
+    <button type="button" id="ctlReset">↺ Restablecer<br><small>posición, tamaño y transparencia de fábrica</small></button>
+    <button type="button" class="primary" id="ctlDone">✓ Listo</button>
+  </div>
+  <p>💡 Sin el trazo encendido, la palanca te mueve libre por lo ya descubierto
+     sin salirte a lo cubierto. Con el trazo encendido, al empujar hacia lo
+     cubierto sales trazando tu línea. Si apagas el trazo a mitad de línea,
+     regresas a toda velocidad al punto donde empezó, sin perder vida.</p>
+</div>
+<div class="ctl-edit-bar" id="ctlEditBar" role="dialog" aria-label="Editar posición de los controles">
+  <span>✋ Arrastra la <b>palanca</b> y el botón <b>✎ TRAZO</b> a donde quieras de la pantalla</span>
+  <button type="button" id="ctlEditDone">✓ Listo</button>
 </div>
 
 <!-- ---------- Imagen completa descubierta (recompensa) ---------- -->
@@ -535,8 +700,11 @@
           y cuando lo logres, detrás de ella aparecerá la segunda, la del fondo,
           que es tu recompensa. Pero cuida el termómetro 🌡️: si te tardas mucho,
           la imagen mala elegida tapará por completo la buena de la fase en la que
-          estés 💀 Son <b>15 niveles en 5 etapas de 3</b>: cada etapa tiene su
-          jefe protagonista y sus mini-enemigos con visual propio 👑 Y una vez en
+          estés 💀 Son <b>15 niveles en 5 mundos de 3</b>: el <b>nivel 1 de cada mundo es el
+          más fácil ⭐</b> (pocas cosas: 2 mini-enemigos, jefe suave, meta más baja
+          y termómetro generoso), el segundo sube ⭐⭐ y el tercero es el más
+          difícil del mundo ⭐⭐⭐; al cambiar de mundo se vuelve a empezar suave,
+          con jefe protagonista y mini-enemigos nuevos 👑 Y una vez en
           mala, recuperar la principal cuesta más según el nivel y la dificultad.</div>
       </div>
       <button class="icon-btn" id="themeBtn3" title="Modo claro / nocturno" aria-label="Cambiar modo claro o nocturno">🌙</button>
@@ -569,13 +737,27 @@
     <div class="start-h">Dificultad</div>
     <div class="start-row">
       <select id="startDiff" aria-label="Dificultad">
-        <option value="0">Tranquila — meta 65%</option>
-        <option value="1" selected>Normal — meta 75%</option>
-        <option value="2">Valiente — meta 82%</option>
+        <option value="0">Tranquila — meta base 65%</option>
+        <option value="1" selected>Normal — meta base 75%</option>
+        <option value="2">Valiente — meta base 82%</option>
       </select>
     </div>
 
-    <div class="start-h">Etapas, los 5 enemigos y el jefe</div>
+    <div class="start-h">🎮 Controles del celular</div>
+    <div class="stage-guide">
+      <b>Palanca de arrastre + botón ✎ TRAZO</b>, uno para cada pulgar:
+      arrastras la palanca y quien descubre va en la dirección que apuntes
+      (entre más la empujes, más rápido). El trazo puede ser
+      <b>mantener presionado</b> o <b>un clic enciende el modo pintar y otro
+      clic lo apaga</b>. Puedes configurar la <b>posición, el tamaño y la
+      transparencia</b> de los dos controles, y se guarda en tu navegador.
+      <div class="chip-row">
+        <button class="chip" id="controlsBtnStart" style="cursor:pointer;min-height:44px">🎮 Configurar palanca y botón de trazo</button>
+        <span class="chip" id="ctlModeChip">✎ Trazo: un clic enciende / otro apaga</span>
+      </div>
+    </div>
+
+    <div class="start-h">Mundos, los 5 enemigos y el jefe</div>
     <div class="stage-guide" id="stageGuide"></div>
     <div class="enemy-guide">
       <div class="enemy-card"><b><span class="dot" style="background:#ffd94d"></span>⚡ Chispa del contorno</b>
@@ -619,15 +801,21 @@
 
     <div class="start-h">Cómo se juega</div>
     <ol class="howto-list">
-      <li><b>Muévete libre</b> por toda la zona ya descubierta: quien descubre sigue tu
-        puntero o las flechas, sin salirse a lo cubierto. En táctil, toca un punto
-        descubierto y va hasta ahí.</li>
-      <li>Para abrir una zona nueva, <b>da clic o toca en cualquier lugar y mantén
-        apretado</b>: saldrá de lo descubierto trazando una línea hacia donde apuntes.
-        Con teclado, mantén <b>Espacio</b> y muévete con las flechas.</li>
-      <li>Si <b>sueltas el clic a mitad de camino</b>, la línea se cancela y quien
-        descubre <b>se regresa a toda velocidad por la misma línea</b> hasta el punto
-        exacto donde empezó, borrándola al pasar y sin perder vida.</li>
+      <li>📱 <b>En el celular, palanca de arrastre:</b> arrastra la palanca con un
+        pulgar y quien descubre se mueve en la dirección que apuntes, también en
+        diagonal; entre más la empujes, más rápido. Sin trazo, se mueve libre por
+        toda la zona ya descubierta sin salirse a lo cubierto. En computadora
+        sigue tu puntero o las flechas.</li>
+      <li>Para abrir una zona nueva enciende el botón <b>✎ TRAZO</b> con el otro
+        pulgar y empuja la palanca hacia lo cubierto: saldrá trazando tu línea.
+        El botón puede funcionar <b>manteniéndolo presionado</b> o con
+        <b>un clic para encender el modo pintar y otro clic para apagarlo</b>
+        (se elige en 🎮 Controles, donde también acomodas la posición, el tamaño
+        y la transparencia de la palanca y el botón). Con mouse o teclado sigue
+        igual: mantén clic o <b>Espacio</b> y muévete.</li>
+      <li>Si <b>sueltas o apagas el trazo a mitad de camino</b>, la línea se cancela
+        y quien descubre <b>se regresa a toda velocidad por la misma línea</b>
+        hasta el punto exacto donde empezó, borrándola al pasar y sin perder vida.</li>
       <li>Si llegas a territorio descubierto, todo lo que encierres <b>sin el QIX
         dentro</b> se descubre. Al cerrar, suelta y vuelve a mantener para otra línea.
         Si el QIX toca tu línea, o una chispa te toca, pierdes una vida.</li>
@@ -646,7 +834,13 @@
         cada cacho recupera menos termómetro y la marca ✨ de recuperación está
         más alta (en la barra ves exactamente hasta dónde hay que llegar).
         Con cachos grandes y buen ritmo se logra, y <b>regresa la buena</b>.</li>
-      <li>🏰 Hay <b>15 niveles en 5 etapas de 3</b>. Cada etapa es el territorio
+      <li>⭐ <b>Cada mundo empieza fácil:</b> el nivel 1 de cada mundo es el más
+        fácil y con pocas cosas (⭐: 2 mini-enemigos, jefe con pocas vidas,
+        velocidad baja, meta más baja y termómetro generoso); el nivel 2 sube
+        (⭐⭐: más enemigos y exigencia) y el nivel 3 es el más difícil del mundo
+        (⭐⭐⭐: todos los tipos de enemigo, más velocidad y jefe con más vidas).
+        Al pasar al siguiente mundo, su nivel 1 vuelve a ser suave.</li>
+      <li>🏰 Hay <b>15 niveles en 5 mundos (etapas) de 3</b>. Cada etapa es el territorio
         de un tipo de jefe (QIX, cazador, quemador, fantasma y chispa): cambia
         todo el visual (marco, patrón de la cubierta, colores y nombres de los
         mini-enemigos) y el jefe protagonista. Al pasar a los niveles 4, 7, 10
@@ -741,9 +935,24 @@ var ctx = canvas.getContext("2d");
    con nombre propio, conservando los 5 comportamientos) y el
    jefe protagonista, con su visual y habilidad reforzada.
    Al cambiar de etapa (niveles 4, 7, 10 y 13) cambian
-   mini-enemigos y jefe, y así en todas las etapas. Dentro de
-   cada etapa, los 3 niveles suben la exigencia (más enemigos,
-   más velocidad y jefe con más vidas).
+   mini-enemigos y jefe, y así en todas las etapas.
+
+   ⭐ LA RAMPA DE CADA MUNDO (nivel 1 fácil -> nivel 3 difícil):
+   el PRIMER nivel de cada mundo (1, 4, 7, 10 y 13) es el más
+   fácil y con pocas cosas: solo 2 mini-enemigos, jefe suave
+   con pocas vidas, velocidad baja, meta más baja
+   (metaExtra:-8), termómetro generoso (factorDrenaje:0.7,
+   factorRecuperacion:1.25) y 4 vidas. El SEGUNDO nivel sube
+   (⭐⭐: 4 mini-enemigos, metaExtra:-3, velocidades medias) y
+   el TERCERO es el más difícil del mundo (⭐⭐⭐: los 5 tipos
+   de enemigo, jefe con más vidas, metaExtra:2 y termómetro
+   más exigente). El siguiente mundo VUELVE A EMPEZAR SUAVE en
+   su nivel 1, aunque su jefe y su tema sean nuevos: por eso
+   la velocidad del nivel 4 (0.84) es menor que la del nivel 3
+   (0.98), y así en cada cambio de mundo. Si creas niveles
+   nuevos, conserva la idea: posición 1 suave, 2 media, 3 dura.
+   Las estrellas ⭐/⭐⭐/⭐⭐⭐ de la pantalla de inicio salen de
+   la posición del nivel dentro de su mundo (1, 2 o 3).
    Las etapas se definen en la lista ETAPAS, justo debajo de
    esta explicación: ahí puedes cambiar nombres, colores,
    patrón, nombres de los mini-enemigos y la habilidad del jefe,
@@ -803,9 +1012,27 @@ var ctx = canvas.getContext("2d");
                          más rápido: es la recompensa, cuesta más.
    - meta .............. Porcentaje que hay que descubrir para
                          pasar de fase. Escribe null para usar la
-                         meta de la dificultad (65/75/82), o un
-                         número, por ejemplo 70, para fijarla en
-                         este nivel sin importar la dificultad.
+                         meta base de la dificultad (65/75/82)
+                         más el metaExtra del nivel, o un número,
+                         por ejemplo 70, para fijarla en este
+                         nivel sin importar la dificultad.
+   - metaExtra ......... Puntos que se SUMAN o RESTAN a la meta
+                         base de la dificultad. Así la rampa de
+                         cada mundo se respeta en las 3
+                         dificultades: nivel 1 del mundo -8 (meta
+                         más baja, fácil), nivel 2 -3 y nivel 3
+                         +2 (la más alta del mundo). Ejemplo: en
+                         Normal (base 75) las metas del mundo son
+                         67 / 72 / 77. 0 o null = sin ajuste.
+   - factorDrenaje ..... Multiplica qué tan rápido se acaba el
+                         termómetro respecto a la dificultad:
+                         0.7 = se acaba 30% más lento (nivel 1 del
+                         mundo, generoso), 1.1 = 10% más rápido
+                         (nivel 3). null o 1 = según dificultad.
+   - factorRecuperacion  Multiplica cuánto termómetro recupera
+                         cada cacho: 1.25 = recupera 25% más
+                         (nivel 1 del mundo), 0.95 = un poco
+                         menos (nivel 3). null o 1 = normal.
    - drenajeTermometro . Qué tan rápido se acaba el termómetro
                          (puntos por segundo). null = según la
                          dificultad. Más alto = se vuelve mala
@@ -980,12 +1207,17 @@ var ETAPAS = [
 ];
 
 /* ============================================================
-   LOS 15 NIVELES (5 etapas de 3)
-   Etapa 1 (1-3): jefe QIX · Etapa 2 (4-6): jefe cazador ·
-   Etapa 3 (7-9): jefe quemador · Etapa 4 (10-12): jefe
-   fantasma · Etapa 5 (13-15): jefa chispa.
-   Dentro de cada etapa suben enemigos, velocidad y vidas del
-   jefe. El progreso guardado de los niveles 1 a 4 se conserva:
+   LOS 15 NIVELES (5 mundos/etapas de 3, con rampa ⭐)
+   Mundo 1 (1-3): jefe QIX · Mundo 2 (4-6): jefe cazador ·
+   Mundo 3 (7-9): jefe quemador · Mundo 4 (10-12): jefe
+   fantasma · Mundo 5 (13-15): jefa chispa.
+   En CADA mundo: nivel 1 ⭐ el más fácil (2 mini-enemigos,
+   jefe de 2 vidas, velocidad baja, meta -8, termómetro
+   generoso, 4 vidas), nivel 2 ⭐⭐ intermedio (4 enemigos,
+   jefe de 3 vidas, meta -3) y nivel 3 ⭐⭐⭐ el más difícil
+   del mundo (los 5 tipos de enemigo, jefe de 4 vidas, meta
+   +2, más velocidad). El mundo siguiente vuelve a empezar
+   suave en su nivel 1. El progreso guardado se conserva:
    siguen siendo los mismos números de nivel.
    ============================================================ */
 var NIVELES = [
@@ -995,11 +1227,12 @@ var NIVELES = [
     imagenPrimera: "mar",            nombrePrimera: "La superficie del mar",
     imagenFondo: "fondo-oceano",     nombreFondo: "El fondo del océano",
     imagenMala: "tormenta-mar",      nombreMala: "El mar en tormenta",
-    jefe: "qix", nombreJefe: "QIX de la Tormenta", jefeVidas: 3, jefeAlCubrirlo: "golpe",
-    enemigos: { chispa: 2, qix: 1, cazador: 1, fantasma: 0, quemador: 0 },
-    meta: null, drenajeTermometro: null, recuperacionTermometro: null,
+    jefe: "qix", nombreJefe: "QIX de la Tormenta", jefeVidas: 2, jefeAlCubrirlo: "golpe",
+    enemigos: { chispa: 1, qix: 1, cazador: 0, fantasma: 0, quemador: 0 },
+    meta: null, metaExtra: -8, factorDrenaje: 0.7, factorRecuperacion: 1.25,
+    drenajeTermometro: null, recuperacionTermometro: null,
     factorRecuperacionMala: null, marcaRecuperacionMala: null,
-    vidas: null, velocidadEnemigos: 1
+    vidas: 4, velocidadEnemigos: 0.78
   },
   {
     nombre: "Bosque y cueva", etapa: 1,
@@ -1007,10 +1240,11 @@ var NIVELES = [
     imagenFondo: "cueva",            nombreFondo: "La cueva de cristales",
     imagenMala: "bosque-quemado",    nombreMala: "El bosque quemado",
     jefe: "qix", nombreJefe: "QIX del Bosque Profundo", jefeVidas: 3, jefeAlCubrirlo: "golpe",
-    enemigos: { chispa: 2, qix: 1, cazador: 1, fantasma: 1, quemador: 0 },
-    meta: null, drenajeTermometro: null, recuperacionTermometro: null,
+    enemigos: { chispa: 2, qix: 1, cazador: 1, fantasma: 0, quemador: 0 },
+    meta: null, metaExtra: -3, factorDrenaje: 0.9, factorRecuperacion: 1.1,
+    drenajeTermometro: null, recuperacionTermometro: null,
     factorRecuperacionMala: null, marcaRecuperacionMala: null,
-    vidas: null, velocidadEnemigos: 1.03
+    vidas: null, velocidadEnemigos: 0.88
   },
   {
     nombre: "Desierto y oasis", etapa: 1,
@@ -1019,9 +1253,10 @@ var NIVELES = [
     imagenMala: "oasis-seco",        nombreMala: "El oasis seco",
     jefe: "qix", nombreJefe: "QIX de las Dunas", jefeVidas: 4, jefeAlCubrirlo: "golpe",
     enemigos: { chispa: 2, qix: 1, cazador: 1, fantasma: 1, quemador: 1 },
-    meta: null, drenajeTermometro: null, recuperacionTermometro: null,
+    meta: null, metaExtra: 2, factorDrenaje: 1.1, factorRecuperacion: 0.95,
+    drenajeTermometro: null, recuperacionTermometro: null,
     factorRecuperacionMala: null, marcaRecuperacionMala: null,
-    vidas: null, velocidadEnemigos: 1.06
+    vidas: null, velocidadEnemigos: 0.98
   },
   /* ----- Etapa 2 · 🐺 El Territorio del Cazador (4 a 6) ----- */
   {
@@ -1029,33 +1264,36 @@ var NIVELES = [
     imagenPrimera: "globos",         nombrePrimera: "Globos en el cielo",
     imagenFondo: "espacio",          nombreFondo: "El espacio profundo",
     imagenMala: "agujero-negro",     nombreMala: "El agujero negro",
-    jefe: "cazador", nombreJefe: "El Cazador del Cielo", jefeVidas: 4, jefeAlCubrirlo: "golpe",
-    enemigos: { chispa: 3, qix: 1, cazador: 1, fantasma: 1, quemador: 1 },
-    meta: null, drenajeTermometro: null, recuperacionTermometro: null,
+    jefe: "cazador", nombreJefe: "El Cazador del Cielo", jefeVidas: 2, jefeAlCubrirlo: "golpe",
+    enemigos: { chispa: 1, qix: 1, cazador: 0, fantasma: 0, quemador: 0 },
+    meta: null, metaExtra: -8, factorDrenaje: 0.7, factorRecuperacion: 1.25,
+    drenajeTermometro: null, recuperacionTermometro: null,
     factorRecuperacionMala: null, marcaRecuperacionMala: null,
-    vidas: null, velocidadEnemigos: 1.08
+    vidas: 4, velocidadEnemigos: 0.84
   },
   {
     nombre: "La cueva y el mar", etapa: 2,
     imagenPrimera: "cueva",          nombrePrimera: "La cueva de cristales",
     imagenFondo: "mar",              nombreFondo: "La superficie del mar",
     imagenMala: "cueva-roja",        nombreMala: "La cueva de cristales rojos",
-    jefe: "cazador", nombreJefe: "La Cazadora de Cristal", jefeVidas: 4, jefeAlCubrirlo: "golpe",
-    enemigos: { chispa: 2, qix: 1, cazador: 2, fantasma: 1, quemador: 0 },
-    meta: null, drenajeTermometro: null, recuperacionTermometro: null,
+    jefe: "cazador", nombreJefe: "La Cazadora de Cristal", jefeVidas: 3, jefeAlCubrirlo: "golpe",
+    enemigos: { chispa: 2, qix: 1, cazador: 1, fantasma: 0, quemador: 0 },
+    meta: null, metaExtra: -3, factorDrenaje: 0.9, factorRecuperacion: 1.1,
+    drenajeTermometro: null, recuperacionTermometro: null,
     factorRecuperacionMala: null, marcaRecuperacionMala: null,
-    vidas: null, velocidadEnemigos: 1.11
+    vidas: null, velocidadEnemigos: 0.94
   },
   {
     nombre: "El oasis y el bosque", etapa: 2,
     imagenPrimera: "oasis",          nombrePrimera: "El oasis de noche",
     imagenFondo: "bosque",           nombreFondo: "El bosque",
     imagenMala: "bosque-quemado",    nombreMala: "El bosque quemado",
-    jefe: "cazador", nombreJefe: "El Cazador de la Luna", jefeVidas: 5, jefeAlCubrirlo: "golpe",
-    enemigos: { chispa: 3, qix: 1, cazador: 2, fantasma: 1, quemador: 1 },
-    meta: null, drenajeTermometro: null, recuperacionTermometro: null,
+    jefe: "cazador", nombreJefe: "El Cazador de la Luna", jefeVidas: 4, jefeAlCubrirlo: "golpe",
+    enemigos: { chispa: 2, qix: 1, cazador: 1, fantasma: 1, quemador: 1 },
+    meta: null, metaExtra: 2, factorDrenaje: 1.1, factorRecuperacion: 0.95,
+    drenajeTermometro: null, recuperacionTermometro: null,
     factorRecuperacionMala: null, marcaRecuperacionMala: null,
-    vidas: null, velocidadEnemigos: 1.14
+    vidas: null, velocidadEnemigos: 1.04
   },
   /* ----- Etapa 3 · 🔥 El Dominio del Quemador (7 a 9) ----- */
   {
@@ -1063,33 +1301,36 @@ var NIVELES = [
     imagenPrimera: "desierto",       nombrePrimera: "El desierto",
     imagenFondo: "cueva",            nombreFondo: "La cueva de cristales",
     imagenMala: "tormenta-arena",    nombreMala: "La tormenta de arena",
-    jefe: "quemador", nombreJefe: "La Serpiente de Fuego", jefeVidas: 4, jefeAlCubrirlo: "golpe",
-    enemigos: { chispa: 3, qix: 1, cazador: 1, fantasma: 0, quemador: 1 },
-    meta: null, drenajeTermometro: null, recuperacionTermometro: null,
+    jefe: "quemador", nombreJefe: "La Serpiente de Fuego", jefeVidas: 2, jefeAlCubrirlo: "golpe",
+    enemigos: { chispa: 1, qix: 1, cazador: 0, fantasma: 0, quemador: 0 },
+    meta: null, metaExtra: -8, factorDrenaje: 0.7, factorRecuperacion: 1.25,
+    drenajeTermometro: null, recuperacionTermometro: null,
     factorRecuperacionMala: null, marcaRecuperacionMala: null,
-    vidas: null, velocidadEnemigos: 1.14
+    vidas: 4, velocidadEnemigos: 0.9
   },
   {
     nombre: "El mar que hierve", etapa: 3,
     imagenPrimera: "mar",            nombrePrimera: "La superficie del mar",
     imagenFondo: "oasis",            nombreFondo: "El oasis de noche",
     imagenMala: "tormenta-mar",      nombreMala: "El mar en tormenta",
-    jefe: "quemador", nombreJefe: "El Quemador de la Marea Hervida", jefeVidas: 5, jefeAlCubrirlo: "golpe",
-    enemigos: { chispa: 3, qix: 1, cazador: 1, fantasma: 1, quemador: 1 },
-    meta: null, drenajeTermometro: null, recuperacionTermometro: null,
+    jefe: "quemador", nombreJefe: "El Quemador de la Marea Hervida", jefeVidas: 3, jefeAlCubrirlo: "golpe",
+    enemigos: { chispa: 2, qix: 1, cazador: 0, fantasma: 0, quemador: 1 },
+    meta: null, metaExtra: -3, factorDrenaje: 0.9, factorRecuperacion: 1.1,
+    drenajeTermometro: null, recuperacionTermometro: null,
     factorRecuperacionMala: null, marcaRecuperacionMala: null,
-    vidas: null, velocidadEnemigos: 1.17
+    vidas: null, velocidadEnemigos: 1.0
   },
   {
     nombre: "Globos entre brasas", etapa: 3,
     imagenPrimera: "globos",         nombrePrimera: "Globos en el cielo",
     imagenFondo: "desierto",         nombreFondo: "El desierto",
     imagenMala: "tormenta-cielo",    nombreMala: "El cielo de tormenta",
-    jefe: "quemador", nombreJefe: "La Reina de las Brasas", jefeVidas: 5, jefeAlCubrirlo: "golpe",
-    enemigos: { chispa: 2, qix: 1, cazador: 1, fantasma: 1, quemador: 2 },
-    meta: null, drenajeTermometro: null, recuperacionTermometro: null,
+    jefe: "quemador", nombreJefe: "La Reina de las Brasas", jefeVidas: 4, jefeAlCubrirlo: "golpe",
+    enemigos: { chispa: 2, qix: 1, cazador: 1, fantasma: 1, quemador: 1 },
+    meta: null, metaExtra: 2, factorDrenaje: 1.1, factorRecuperacion: 0.95,
+    drenajeTermometro: null, recuperacionTermometro: null,
     factorRecuperacionMala: null, marcaRecuperacionMala: null,
-    vidas: null, velocidadEnemigos: 1.2
+    vidas: null, velocidadEnemigos: 1.1
   },
   /* ----- Etapa 4 · 👻 El Reino del Fantasma (10 a 12) ----- */
   {
@@ -1097,33 +1338,36 @@ var NIVELES = [
     imagenPrimera: "bosque",         nombrePrimera: "El bosque",
     imagenFondo: "espacio",          nombreFondo: "El espacio profundo",
     imagenMala: "bosque-quemado",    nombreMala: "El bosque quemado",
-    jefe: "fantasma", nombreJefe: "El Fantasma del Vacío", jefeVidas: 4, jefeAlCubrirlo: "golpe",
-    enemigos: { chispa: 3, qix: 1, cazador: 1, fantasma: 1, quemador: 1 },
-    meta: null, drenajeTermometro: null, recuperacionTermometro: null,
+    jefe: "fantasma", nombreJefe: "El Fantasma del Vacío", jefeVidas: 2, jefeAlCubrirlo: "golpe",
+    enemigos: { chispa: 1, qix: 1, cazador: 0, fantasma: 0, quemador: 0 },
+    meta: null, metaExtra: -8, factorDrenaje: 0.7, factorRecuperacion: 1.25,
+    drenajeTermometro: null, recuperacionTermometro: null,
     factorRecuperacionMala: null, marcaRecuperacionMala: null,
-    vidas: null, velocidadEnemigos: 1.18
+    vidas: 4, velocidadEnemigos: 0.96
   },
   {
     nombre: "El abismo y la cueva", etapa: 4,
     imagenPrimera: "fondo-oceano",   nombrePrimera: "El fondo del océano",
     imagenFondo: "cueva",            nombreFondo: "La cueva de cristales",
     imagenMala: "abismo",            nombreMala: "El abismo oscuro",
-    jefe: "fantasma", nombreJefe: "La Fantasma del Abismo", jefeVidas: 5, jefeAlCubrirlo: "golpe",
-    enemigos: { chispa: 2, qix: 1, cazador: 1, fantasma: 2, quemador: 1 },
-    meta: null, drenajeTermometro: null, recuperacionTermometro: null,
+    jefe: "fantasma", nombreJefe: "La Fantasma del Abismo", jefeVidas: 3, jefeAlCubrirlo: "golpe",
+    enemigos: { chispa: 2, qix: 1, cazador: 0, fantasma: 1, quemador: 0 },
+    meta: null, metaExtra: -3, factorDrenaje: 0.9, factorRecuperacion: 1.1,
+    drenajeTermometro: null, recuperacionTermometro: null,
     factorRecuperacionMala: null, marcaRecuperacionMala: null,
-    vidas: null, velocidadEnemigos: 1.21
+    vidas: null, velocidadEnemigos: 1.06
   },
   {
     nombre: "Oasis y espacio", etapa: 4,
     imagenPrimera: "oasis",          nombrePrimera: "El oasis de noche",
     imagenFondo: "espacio",          nombreFondo: "El espacio profundo",
     imagenMala: "oasis-seco",        nombreMala: "El oasis seco",
-    jefe: "fantasma", nombreJefe: "El Rey Fantasma Lunar", jefeVidas: 6, jefeAlCubrirlo: "golpe",
-    enemigos: { chispa: 3, qix: 1, cazador: 1, fantasma: 2, quemador: 1 },
-    meta: null, drenajeTermometro: null, recuperacionTermometro: null,
+    jefe: "fantasma", nombreJefe: "El Rey Fantasma Lunar", jefeVidas: 4, jefeAlCubrirlo: "golpe",
+    enemigos: { chispa: 2, qix: 1, cazador: 1, fantasma: 1, quemador: 1 },
+    meta: null, metaExtra: 2, factorDrenaje: 1.1, factorRecuperacion: 0.95,
+    drenajeTermometro: null, recuperacionTermometro: null,
     factorRecuperacionMala: null, marcaRecuperacionMala: null,
-    vidas: null, velocidadEnemigos: 1.24
+    vidas: null, velocidadEnemigos: 1.16
   },
   /* ----- Etapa 5 · ⚡ El Imperio de la Chispa Reina (13 a 15) ----- */
   {
@@ -1131,33 +1375,36 @@ var NIVELES = [
     imagenPrimera: "mar",            nombrePrimera: "La superficie del mar",
     imagenFondo: "globos",           nombreFondo: "Globos en el cielo",
     imagenMala: "tormenta-mar",      nombreMala: "El mar en tormenta",
-    jefe: "chispa", nombreJefe: "La Chispa Reina del Mar", jefeVidas: 5, jefeAlCubrirlo: "golpe",
-    enemigos: { chispa: 3, qix: 1, cazador: 1, fantasma: 1, quemador: 1 },
-    meta: null, drenajeTermometro: null, recuperacionTermometro: null,
+    jefe: "chispa", nombreJefe: "La Chispa Reina del Mar", jefeVidas: 3, jefeAlCubrirlo: "golpe",
+    enemigos: { chispa: 1, qix: 1, cazador: 0, fantasma: 0, quemador: 0 },
+    meta: null, metaExtra: -8, factorDrenaje: 0.7, factorRecuperacion: 1.25,
+    drenajeTermometro: null, recuperacionTermometro: null,
     factorRecuperacionMala: null, marcaRecuperacionMala: null,
-    vidas: null, velocidadEnemigos: 1.22
+    vidas: 4, velocidadEnemigos: 1.02
   },
   {
     nombre: "Bosque y desierto", etapa: 5,
     imagenPrimera: "bosque",         nombrePrimera: "El bosque",
     imagenFondo: "desierto",         nombreFondo: "El desierto",
     imagenMala: "tormenta-arena",    nombreMala: "La tormenta de arena",
-    jefe: "chispa", nombreJefe: "La Chispa Reina del Monte", jefeVidas: 6, jefeAlCubrirlo: "golpe",
-    enemigos: { chispa: 3, qix: 1, cazador: 2, fantasma: 1, quemador: 1 },
-    meta: null, drenajeTermometro: null, recuperacionTermometro: null,
+    jefe: "chispa", nombreJefe: "La Chispa Reina del Monte", jefeVidas: 4, jefeAlCubrirlo: "golpe",
+    enemigos: { chispa: 2, qix: 1, cazador: 1, fantasma: 0, quemador: 0 },
+    meta: null, metaExtra: -3, factorDrenaje: 0.9, factorRecuperacion: 1.1,
+    drenajeTermometro: null, recuperacionTermometro: null,
     factorRecuperacionMala: null, marcaRecuperacionMala: null,
-    vidas: null, velocidadEnemigos: 1.26
+    vidas: null, velocidadEnemigos: 1.12
   },
   {
     nombre: "Espacio y fondo del océano", etapa: 5,
     imagenPrimera: "espacio",        nombrePrimera: "El espacio profundo",
     imagenFondo: "fondo-oceano",     nombreFondo: "El fondo del océano",
     imagenMala: "agujero-negro",     nombreMala: "El agujero negro",
-    jefe: "chispa", nombreJefe: "La Gran Chispa Reina", jefeVidas: 7, jefeAlCubrirlo: "golpe",
-    enemigos: { chispa: 4, qix: 1, cazador: 1, fantasma: 2, quemador: 1 },
-    meta: null, drenajeTermometro: null, recuperacionTermometro: null,
+    jefe: "chispa", nombreJefe: "La Gran Chispa Reina", jefeVidas: 5, jefeAlCubrirlo: "golpe",
+    enemigos: { chispa: 3, qix: 1, cazador: 1, fantasma: 1, quemador: 1 },
+    meta: null, metaExtra: 2, factorDrenaje: 1.1, factorRecuperacion: 0.95,
+    drenajeTermometro: null, recuperacionTermometro: null,
     factorRecuperacionMala: null, marcaRecuperacionMala: null,
-    vidas: null, velocidadEnemigos: 1.3
+    vidas: null, velocidadEnemigos: 1.22
   }
   /* ★ EJEMPLO: para crear el nivel 16, copia este bloque, quítale
      los símbolos de comentario de las orillas y pégalo arriba,
@@ -1172,7 +1419,8 @@ var NIVELES = [
     imagenMala: "cueva-roja",        nombreMala: "",
     jefe: "chispa", nombreJefe: "La Chispa Reina", jefeVidas: 5, jefeAlCubrirlo: "golpe",
     enemigos: { chispa: 2, qix: 1, cazador: 0, fantasma: 1, quemador: 1 },
-    meta: 70, drenajeTermometro: 1.2, recuperacionTermometro: 9,
+    meta: null, metaExtra: -8, factorDrenaje: 0.7, factorRecuperacion: 1.25,
+    drenajeTermometro: null, recuperacionTermometro: null,
     factorRecuperacionMala: null, marcaRecuperacionMala: null,
     vidas: 4, velocidadEnemigos: 0.9
   }
@@ -1269,6 +1517,9 @@ function configNivel(){
   return {
     nombre: n.nombre||("Nivel "+(idx+1)),
     etapa: etapa, etapaCfg: etapaCfg,
+    /* posición dentro de su mundo: 1 = el más fácil ⭐, 2 = ⭐⭐, 3 = ⭐⭐⭐ */
+    posicion: (idx%3)+1,
+    estrellas: "⭐".repeat((idx%3)+1),
     clavePrimera:ca, claveFondo:cb, claveMala:cm,
     nombrePrimera: n.nombrePrimera||IMAGENES_BUENAS[ca].nombre,
     nombreFondo: n.nombreFondo||IMAGENES_BUENAS[cb].nombre,
@@ -1282,6 +1533,9 @@ function configNivel(){
     jefeAlCubrirlo: n.jefeAlCubrirlo==="muere" ? "muere" : "golpe",
     enemigos: enemigos,
     meta: (typeof n.meta==="number"&&n.meta>0&&n.meta<100) ? n.meta : null,
+    metaExtra: (typeof n.metaExtra==="number") ? n.metaExtra : 0,
+    factorDrenaje: (typeof n.factorDrenaje==="number"&&n.factorDrenaje>0) ? n.factorDrenaje : 1,
+    factorRecuperacion: (typeof n.factorRecuperacion==="number"&&n.factorRecuperacion>0) ? n.factorRecuperacion : 1,
     drenaje: (typeof n.drenajeTermometro==="number"&&n.drenajeTermometro>=0) ? n.drenajeTermometro : null,
     recuperacion: (typeof n.recuperacionTermometro==="number"&&n.recuperacionTermometro>=0) ? n.recuperacionTermometro : null,
     factorRecuperacionMala: (typeof n.factorRecuperacionMala==="number"&&n.factorRecuperacionMala>0) ? n.factorRecuperacionMala : null,
@@ -1292,9 +1546,17 @@ function configNivel(){
 }
 /* Meta, termómetro y vidas efectivos: manda el nivel si los fijó;
    si dejó null, manda la dificultad elegida. */
-function metaActual(){ var m=configNivel().meta; return m===null?diff().goal:m; }
-function drenajeActual(){ var d=configNivel().drenaje; return d===null?diff().drain:d; }
-function recuperacionActual(){ var r=configNivel().recuperacion; return r===null?diff().recov:r; }
+/* La meta efectiva respeta la dificultad Y la rampa del mundo:
+   nivel 1 ⭐ meta base -8, nivel 2 ⭐⭐ -3, nivel 3 ⭐⭐⭐ +2
+   (si el nivel fijó meta absoluta, esa manda). Igual el
+   termómetro: el nivel 1 drena más lento y recupera más. */
+function metaActual(){
+  var cfg=configNivel();
+  if(cfg.meta!==null) return cfg.meta;
+  return Math.max(40,Math.min(92,diff().goal+cfg.metaExtra));
+}
+function drenajeActual(){ var cfg=configNivel(); return cfg.drenaje===null?diff().drain*cfg.factorDrenaje:cfg.drenaje; }
+function recuperacionActual(){ var cfg=configNivel(); return cfg.recuperacion===null?diff().recov*cfg.factorRecuperacion:cfg.recuperacion; }
 function vidasActuales(){ var v=configNivel().vidas; return v===null?diff().lives:v; }
 
 /* Dificultades: meta %, velocidad general de enemigos, vidas y
@@ -1350,7 +1612,8 @@ var S = {
   returning:false, returnPath:[],
   holdSources:{}, holding:false, holdLatched:false,
   pointer:{x:COLS/2, y:ROWS-.5, active:false, down:false, id:null, type:null, downTime:0, downX:0, downY:0},
-  tapTarget:null, keyOrder:[], dpadDir:null, hoverSuppressed:false,
+  tapTarget:null, keyOrder:[], hoverSuppressed:false,
+  joy:{x:0,y:0,mag:0,active:false,id:null}, /* palanca de arrastre (dirección + empuje) */
   path:[], pathKey:"", pathTimer:0,
   slowToggle:false, slowShift:false,
   enemies:[], particles:[], floaters:[], fires:[],
@@ -1986,7 +2249,7 @@ function refreshPairOptions(){
     var st=S.progress[i+1];
     var mark=st==="done"?"✓ ":st==="bad"?"💀 ":"";
     var cfg=(function(){ var keep=S.level; S.level=i+1; var c=configNivel(); S.level=keep; return c; })();
-    sel.options[i].textContent=mark+"Nivel "+(i+1)+" · Etapa "+cfg.etapa+" "+cfg.etapaCfg.icono+
+    sel.options[i].textContent=mark+"Nivel "+(i+1)+" "+cfg.estrellas+" · Mundo "+cfg.etapa+" "+cfg.etapaCfg.icono+
       " · "+cfg.nombre+"  ("+cfg.nombrePrimera+" ➜ 🔒 ???)";
   }
 }
@@ -2077,7 +2340,15 @@ function updatePreview(){
       .map(function(t){ return TIPOS_ENEMIGO[t].icono+" "+
         ((cfg.etapaCfg.mini&&cfg.etapaCfg.mini[t])||TIPOS_ENEMIGO[t].nombre)+" ×"+cfg.enemigos[t]; })
       .join(" · ") || "sin enemigos comunes";
-    bossEl.innerHTML = cfg.jefe
+    var totalEnemigos=CLAVES_ENEMIGO.reduce(function(a,t){ return a+cfg.enemigos[t]; },0);
+    var rampaTxt="⭐ Nivel "+cfg.posicion+" de 3 de su mundo ("+cfg.estrellas+")"+
+      (cfg.posicion===1?" — <b>el más fácil del mundo</b>: pocas cosas para agarrar el ritmo."
+       :cfg.posicion===2?" — intermedio: ya sube la exigencia."
+       :" — <b>el más difícil del mundo</b>: todos los tipos de enemigo.")+
+      " Mini-enemigos: "+totalEnemigos+" · meta de este nivel: "+metaActual()+"%"+
+      " (base de la dificultad "+(cfg.metaExtra<0?"− "+Math.abs(cfg.metaExtra):cfg.metaExtra>0?"+ "+cfg.metaExtra:"sin ajuste")+")"+
+      " · termómetro: drena ×"+cfg.factorDrenaje+" y cada cacho recupera ×"+cfg.factorRecuperacion+".<br>";
+    bossEl.innerHTML = rampaTxt + (cfg.jefe
       ? "👑 <b>Jefe del nivel "+folderLevel()+" (etapa "+cfg.etapa+" "+cfg.etapaCfg.icono+"): "+
         (cfg.nombreJefe||TIPOS_ENEMIGO[cfg.jefe].nombre)+"</b>"+
         " ("+TIPOS_ENEMIGO[cfg.jefe].icono+" "+TIPOS_ENEMIGO[cfg.jefe].nombre+" en versión jefe: más grande, "+
@@ -2085,7 +2356,7 @@ function updatePreview(){
         cfg.etapaCfg.habilidadJefe+"<br>"+
         "👾 Enemigos comunes de este nivel: "+lista+". En la fase 2 se suma 1 chispa extra."
       : "👑 Este nivel no tiene jefe (así está en su configuración).<br>"+
-        "👾 Enemigos comunes de este nivel: "+lista+". En la fase 2 se suma 1 chispa extra.";
+        "👾 Enemigos comunes de este nivel: "+lista+". En la fase 2 se suma 1 chispa extra.");
   }
 }
 /* ---------- Carpeta imagenes/ junto al index.html ----------
@@ -2232,8 +2503,9 @@ function setCell(cx,cy,v){ if(cx>=0&&cy>=0&&cx<COLS&&cy<ROWS) S.grid[cy*COLS+cx]
 function enemySpeedBase(tipo,boss){
   var cfg=configNivel();
   var v=TIPOS_ENEMIGO[tipo].velocidad * diff().velocidad * cfg.velocidad;
-  v*=1+(folderLevel()-1)*.015;             /* niveles más altos, un poco más rápidos
-                                              (la exigencia por etapa va en NIVELES) */
+  /* la velocidad la manda velocidadEnemigos de NIVELES: sube dentro de
+     cada mundo (⭐<⭐⭐<⭐⭐⭐) y el nivel 1 del mundo siguiente vuelve
+     a bajar, para empezar suave otra vez */
   if(S.phase===2) v*=1.12;                 /* la imagen del fondo cuesta más */
   if(boss) v*=(tipo==="chispa"?1.15:tipo==="fantasma"?1.2:1.32);
                                            /* el jefe es más rápido que los comunes */
@@ -2347,11 +2619,11 @@ function startGame(level){
   var jefe=bossEnemy(), cfgEt=configNivel(), etapaEt=cfgEt.etapaCfg;
   if(folderLevel()%3===1){
     /* primer nivel de una etapa: se anuncia el cambio de etapa */
-    toast("🏰 ¡Etapa "+cfgEt.etapa+": "+etapaEt.icono+" "+etapaEt.nombre+"! "+
-          (jefe?"👑 Jefe de la etapa: "+jefe.nombre+" · ":"")+
-          "Mini-enemigos nuevos con el visual de la etapa.");
+    toast("🏰 ¡Mundo "+cfgEt.etapa+": "+etapaEt.icono+" "+etapaEt.nombre+"! ⭐ Nivel 1, el más fácil del mundo · "+
+          (jefe?"👑 Jefe: "+jefe.nombre+" · ":"")+
+          "mini-enemigos nuevos con el visual del mundo.");
   }else{
-    toast("Etapa "+cfgEt.etapa+" "+etapaEt.icono+" · Fase 1: descubre «"+pairNames().a+"»"+
+    toast("Mundo "+cfgEt.etapa+" "+etapaEt.icono+" "+cfgEt.estrellas+" · Fase 1: descubre «"+pairNames().a+"»"+
           (jefe?" · 👑 Jefe: "+jefe.nombre:"")+" · cuida el termómetro 🌡️");
   }
 }
@@ -2595,7 +2867,11 @@ function closeTrail(){
     }
   }
   S.trail=[]; S.trailStart=null; S.path=[]; S.pathKey="";
-  if(S.holding) S.holdLatched=true; /* al cerrar, suelta y vuelve a mantener para otra línea */
+  /* al cerrar: manteniendo (clic/Espacio/botón) hay que soltar y volver a
+     mantener para otra línea; en modo "un clic enciende" el ✎ TRAZO queda
+     encendido y puedes trazar la siguiente línea sin volver a tocarlo */
+  if(S.holding && !S.holdSources.traceToggle) S.holdLatched=true;
+  updateTraceUI();
   var gainedPct = (S.claimedCount-before)/S.interiorTotal*100;
   var slowFrac = S.trailSlowCells>0 ? Math.min(1,S.trailSlowCells/Math.max(1,(S.claimedCount-before))) : 0;
   var mult = slowFrac>.45 ? 2 : 1;
@@ -2768,6 +3044,7 @@ function addHold(src){
     S.holdSources[src]=true;
     S.holding=true;
     S.holdLatched=false; /* una nueva presión habilita trazar otra vez */
+    updateTraceUI();
   }
 }
 function removeHold(src){
@@ -2776,11 +3053,14 @@ function removeHold(src){
   if(Object.keys(S.holdSources).length===0){
     S.holding=false;
     S.holdLatched=false;
+    /* soltar o apagar el trazo a mitad de línea: regreso rápido al inicio */
     if(S.player.drawing && !S.returning) startReturn();
   }
+  updateTraceUI();
 }
 function clearHolds(){
   S.holdSources={}; S.holding=false; S.holdLatched=false;
+  updateTraceUI();
 }
 /* --- regreso rápido al inicio de la línea --- */
 function startReturn(){
@@ -2848,6 +3128,7 @@ function attemptStep(dir,dist,allowEmpty){
       if(!p.drawing){
         p.drawing=true; S.trail=[]; S.trailSlowCells=0;
         S.trailStart={x:p.x,y:p.y}; /* punto exacto de inicio de la línea */
+        updateTraceUI(); /* el botón ✎ pasa a ¡TRAZANDO! */
       }
       p.x=nx; p.y=ny; moved=true;
       setCell(cx,cy,TRAIL); S.trail.push([cx,cy]);
@@ -2941,14 +3222,37 @@ function followPath(target,exactFinal,dt){
   }
 }
 function currentDirInput(){
-  if(S.dpadDir) return DIRS[S.dpadDir];
   if(S.keyOrder.length) return DIRS[S.keyOrder[S.keyOrder.length-1]];
   return null;
+}
+/* Palanca de arrastre: dirección libre (también diagonal) descompuesta en
+   pasos cardinales sobre la cuadrícula. Sin trazo (allowEmpty=false) no
+   sale de lo descubierto y se desliza por la orilla; con el trazo
+   encendido, al salir a lo cubierto traza la línea. */
+function moveAnalog(vec,dist,allowEmpty){
+  var dx=vec.x*dist, dy=vec.y*dist, moved=false;
+  var ejes=[
+    {dir:{x:dx>0?1:-1,y:0}, d:Math.abs(dx)},
+    {dir:{x:0,y:dy>0?1:-1}, d:Math.abs(dy)}
+  ];
+  if(ejes[1].d>ejes[0].d) ejes.reverse(); /* primero el eje dominante */
+  for(var i=0;i<ejes.length;i++){
+    if(ejes[i].d>.0001 && attemptStep(ejes[i].dir,ejes[i].d,allowEmpty)) moved=true;
+    if(S.paused) break;
+  }
+  if(moved && (vec.x||vec.y)) S.player.face={x:vec.x,y:vec.y};
+  return moved;
 }
 function movePlayer(dt){
   var p=S.player;
   if(S.returning){ moveReturn(dt); return; }
   var canTrace=S.holding && !S.holdLatched;
+  if(S.joy.mag>0){
+    /* palanca: entre más empujes, más rápido (35%..100% de la velocidad) */
+    var vJoy=p.drawing ? (p.slow?15:27) : (canTrace?29:38);
+    moveAnalog(S.joy, vJoy*dt*(0.35+0.65*S.joy.mag), canTrace);
+    return;
+  }
   var dirIn=currentDirInput();
   if(dirIn){
     var spd=p.drawing ? (p.slow?15:27) : (canTrace?29:38);
@@ -3729,9 +4033,13 @@ $("celThird").addEventListener("click",function(){ if(celThirdFn) celThirdFn(); 
 
 /* ============================================================
    Controles
-   - Sin apretar: movimiento libre por lo descubierto (puntero/flechas).
-   - Mantener clic/toque, Espacio o botón ✎: trazar línea nueva.
-   - Soltar a mitad de línea: regreso rápido al punto de inicio.
+   - Celular: palanca de arrastre (un pulgar) + botón ✎ TRAZO
+     (el otro pulgar), en modo mantener o un clic enciende/apaga,
+     con posición/tamaño/transparencia configurables (ver el
+     módulo 🎮 Controles táctiles más abajo).
+   - Sin trazo: movimiento libre por lo descubierto.
+   - Con trazo (botón, clic mantenido o Espacio): línea nueva.
+   - Soltar/apagar a mitad de línea: regreso rápido al inicio.
    ============================================================ */
 var KEYMAP={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",
             w:"up",s:"down",a:"left",d:"right",W:"up",S:"down",A:"left",D:"right"};
@@ -3769,8 +4077,9 @@ document.addEventListener("keyup",function(e){
   }
 });
 window.addEventListener("blur",function(){
-  S.keyOrder=[]; S.dpadDir=null; S.slowShift=false; updateSlow();
-  removeHold("space"); removeHold("dpad"); removeHold("pointer");
+  S.keyOrder=[]; S.slowShift=false; updateSlow();
+  resetJoystick();
+  removeHold("space"); removeHold("traceBtn"); removeHold("traceToggle"); removeHold("pointer");
   S.pointer.down=false;
 });
 function updateSlow(){
@@ -3787,29 +4096,315 @@ function togglePause(){
 }
 $("pauseBtn").addEventListener("click",togglePause);
 
-/* D-pad: flechas para moverse libre; ✎ mantenido para trazar */
-document.querySelectorAll(".dpad button[data-dir]").forEach(function(btn){
-  var dir=btn.getAttribute("data-dir");
-  btn.addEventListener("pointerdown",function(e){
+/* ============================================================
+   🎮 Controles táctiles: palanca de arrastre + botón ✎ TRAZO
+   - Palanca: arrastras con un pulgar y quien descubre va en
+     esa dirección (también diagonal); entre más empujes, más
+     rápido. Sin trazo no sale de lo descubierto; con trazo,
+     salir a lo cubierto traza la línea.
+   - Botón ✎ TRAZO, dos modos a elegir:
+       "mantener"  = trazas solo mientras lo mantienes;
+       "alternar"  = un clic enciende el modo pintar (queda
+                     encendido y visible) y otro clic lo apaga.
+     Soltar/apagar a mitad de línea = regreso rápido al inicio.
+   - Multi-touch real: cada control sigue SU pointerId, así un
+     pulgar mueve la palanca mientras el otro usa el trazo.
+   - Posición (arrastrando en "Editar posición"), tamaño y
+     transparencia configurables y guardados en el navegador.
+   ============================================================ */
+var CTRL_KEY="qix-doble-imagen-controles-v1";
+var CTRL_DEFAULTS={
+  mode:"alternar",            /* "mantener" | "alternar" */
+  show:"auto",                /* "auto" | "always" | "never" */
+  size:1,                     /* 0.7 .. 1.65 */
+  transparency:0.12,          /* 0 .. 0.7 */
+  joyPos:{x:0.17,y:0.82},     /* centro, como fracción de la pantalla */
+  tracePos:{x:0.85,y:0.82}
+};
+function clampNum(v,min,max,def){
+  v=parseFloat(v);
+  return isNaN(v)?def:Math.max(min,Math.min(max,v));
+}
+function loadControls(){
+  var c=JSON.parse(JSON.stringify(CTRL_DEFAULTS));
+  try{
+    var raw=localStorage.getItem(CTRL_KEY);
+    if(raw){
+      var g=JSON.parse(raw);
+      if(g && typeof g==="object"){
+        if(g.mode==="mantener"||g.mode==="alternar") c.mode=g.mode;
+        if(g.show==="auto"||g.show==="always"||g.show==="never") c.show=g.show;
+        c.size=clampNum(g.size,0.7,1.65,c.size);
+        c.transparency=clampNum(g.transparency,0,0.7,c.transparency);
+        if(g.joyPos) c.joyPos={x:clampNum(g.joyPos.x,0,1,c.joyPos.x),y:clampNum(g.joyPos.y,0,1,c.joyPos.y)};
+        if(g.tracePos) c.tracePos={x:clampNum(g.tracePos.x,0,1,c.tracePos.x),y:clampNum(g.tracePos.y,0,1,c.tracePos.y)};
+      }
+    }
+  }catch(e){}
+  return c;
+}
+var CTRL=loadControls();
+var ctlConfigOpen=false, ctlEditing=false, ctlWasPaused=false, ctlTouchSeen=false;
+function saveControls(){
+  try{ localStorage.setItem(CTRL_KEY,JSON.stringify(CTRL)); }catch(e){}
+}
+function controlsShouldShow(){
+  if(ctlConfigOpen||ctlEditing) return true; /* al configurar se ven en vivo */
+  if(CTRL.show==="always") return true;
+  if(CTRL.show==="never") return false;
+  /* automático: pantallas táctiles y pantallas chicas (celular) */
+  return ctlTouchSeen || window.innerWidth<=860 ||
+    (window.matchMedia && window.matchMedia("(pointer:coarse)").matches) ||
+    (navigator.maxTouchPoints>0 && window.innerWidth<=1100);
+}
+function placeControl(el,pos,sizePx){
+  var vw=window.innerWidth, vh=window.innerHeight;
+  var half=sizePx/2+4;
+  var x=Math.max(half,Math.min(vw-half,pos.x*vw));
+  var y=Math.max(half,Math.min(vh-half,pos.y*vh));
+  el.style.left=x+"px"; el.style.top=y+"px";
+  el.style.width=sizePx+"px"; el.style.height=sizePx+"px";
+}
+function applyControls(){
+  var joy=$("joyBase"), tb=$("traceBtn");
+  if(!joy||!tb) return;
+  var show=controlsShouldShow();
+  joy.classList.toggle("hidden",!show);
+  tb.classList.toggle("hidden",!show);
+  var joySize=Math.round(138*CTRL.size), traceSize=Math.round(104*CTRL.size);
+  joy.style.fontSize=(16*CTRL.size)+"px";
+  tb.style.fontSize=(16*CTRL.size)+"px";
+  placeControl(joy,CTRL.joyPos,joySize);
+  placeControl(tb,CTRL.tracePos,traceSize);
+  var op=ctlEditing?Math.max(0.85,1-CTRL.transparency):1-CTRL.transparency;
+  joy.style.opacity=op; tb.style.opacity=op;
+  syncControlConfigUI();
+  updateTraceUI(true);
+}
+function syncControlConfigUI(){
+  var mh=$("ctlModeHold"), mt=$("ctlModeToggle");
+  if(mh) mh.classList.toggle("active",CTRL.mode==="mantener");
+  if(mt) mt.classList.toggle("active",CTRL.mode==="alternar");
+  var sel=$("ctlShow"); if(sel) sel.value=CTRL.show;
+  var sz=$("ctlSize"); if(sz) sz.value=Math.round(CTRL.size*100);
+  var szv=$("ctlSizeVal"); if(szv) szv.textContent=Math.round(CTRL.size*100)+"%";
+  var tr=$("ctlTransp"); if(tr) tr.value=Math.round(CTRL.transparency*100);
+  var trv=$("ctlTranspVal"); if(trv) trv.textContent=Math.round(CTRL.transparency*100)+"%";
+  var chip=$("ctlModeChip");
+  if(chip) chip.textContent=CTRL.mode==="alternar"
+    ? "✎ Trazo: un clic enciende / otro apaga"
+    : "✎ Trazo: mantener presionado";
+}
+/* Estado del botón de trazo, clarísimo a la vista */
+var traceUIState="";
+function updateTraceUI(force){
+  var tb=$("traceBtn"); if(!tb) return;
+  var armed=!!S.holding, drawing=!!(S.player&&S.player.drawing);
+  var estado = drawing ? "¡TRAZANDO!"
+    : armed ? (CTRL.mode==="alternar"?"ENCENDIDO":"LISTO")
+    : (CTRL.mode==="alternar"?"APAGADO":"MANTÉN");
+  var key=estado+"|"+armed+"|"+drawing+"|"+CTRL.mode;
+  if(!force && key===traceUIState) return;
+  traceUIState=key;
+  tb.classList.toggle("on",armed&&!drawing);
+  tb.classList.toggle("drawing",drawing);
+  tb.setAttribute("aria-pressed",armed?"true":"false");
+  var st=$("traceState"); if(st) st.textContent=estado;
+  tb.setAttribute("aria-label", CTRL.mode==="alternar"
+    ? "Botón de trazo: un toque enciende el modo pintar y otro toque lo apaga. Ahora está "+estado
+    : "Botón de trazo: mantén presionado para trazar; al soltar a mitad de línea regresas al inicio");
+}
+/* --- palanca de arrastre --- */
+function resetJoystick(){
+  S.joy.x=0; S.joy.y=0; S.joy.mag=0; S.joy.active=false; S.joy.id=null;
+  var knob=$("joyKnob"), base=$("joyBase");
+  if(knob) knob.style.transform="translate(-50%,-50%)";
+  if(base) base.classList.remove("active");
+}
+function updateJoystickFromEvent(e){
+  var base=$("joyBase"), r=base.getBoundingClientRect();
+  var cx=r.left+r.width/2, cy=r.top+r.height/2;
+  var dx=e.clientX-cx, dy=e.clientY-cy;
+  var radius=r.width/2, dist=Math.hypot(dx,dy);
+  var knobMax=radius*0.38;
+  var kd=Math.min(dist,knobMax);
+  var ux=dist>0?dx/dist:0, uy=dist>0?dy/dist:0;
+  $("joyKnob").style.transform=
+    "translate(calc(-50% + "+(ux*kd)+"px),calc(-50% + "+(uy*kd)+"px))";
+  var raw=Math.min(1,dist/radius);
+  var mag=raw<0.16?0:Math.min(1,(raw-0.16)/0.84); /* zona muerta al centro */
+  S.joy.x=ux; S.joy.y=uy; S.joy.mag=mag;
+}
+/* --- botón de trazo: mantener o alternar --- */
+var tracePointerId=null;
+function toggleTrace(){
+  if(S.holdSources.traceToggle){
+    removeHold("traceToggle"); /* apagar a mitad de línea: regreso al inicio */
+    sndStep();
+  }else{
+    addHold("traceToggle");    /* un clic: modo pintar ENCENDIDO */
+    if(S.holdSources.traceToggle) sndStep();
+  }
+  updateTraceUI(true);
+}
+function setTraceMode(mode){
+  if(CTRL.mode===mode) return;
+  CTRL.mode=mode; saveControls();
+  /* cambiar de modo apaga el trazo actual (si ibas a mitad de línea,
+     al cerrar la configuración regresas al inicio de la línea) */
+  removeHold("traceBtn"); removeHold("traceToggle");
+  applyControls();
+  toast(mode==="alternar"
+    ? "✎ Trazo: un clic enciende el modo pintar y otro clic lo apaga."
+    : "✎ Trazo: mantén presionado el botón para trazar.");
+}
+/* --- editar posición arrastrando cada control --- */
+var ctlDrag={}; /* pointerId -> {el,posKey,dx,dy} : permite arrastrar ambos a la vez */
+function startControlDrag(e,el,posKey){
+  var r=el.getBoundingClientRect();
+  ctlDrag[e.pointerId]={el:el,posKey:posKey,
+    dx:e.clientX-(r.left+r.width/2), dy:e.clientY-(r.top+r.height/2)};
+  try{ el.setPointerCapture(e.pointerId); }catch(err){}
+}
+function moveControlDrag(e){
+  var d=ctlDrag[e.pointerId]; if(!d) return false;
+  var size=d.el.getBoundingClientRect().width, half=size/2+4;
+  var x=Math.max(half,Math.min(window.innerWidth-half,e.clientX-d.dx));
+  var y=Math.max(half,Math.min(window.innerHeight-half,e.clientY-d.dy));
+  CTRL[d.posKey]={x:x/window.innerWidth,y:y/window.innerHeight};
+  placeControl(d.el,CTRL[d.posKey],size);
+  return true;
+}
+function endControlDrag(e){
+  if(!ctlDrag[e.pointerId]) return false;
+  delete ctlDrag[e.pointerId];
+  saveControls(); /* la posición queda guardada */
+  return true;
+}
+(function initTouchControls(){
+  var joy=$("joyBase"), tb=$("traceBtn");
+  joy.addEventListener("contextmenu",function(e){ e.preventDefault(); });
+  tb.addEventListener("contextmenu",function(e){ e.preventDefault(); });
+  /* palanca: su propio pointerId, independiente del botón de trazo */
+  joy.addEventListener("pointerdown",function(e){
     e.preventDefault();
-    try{ btn.setPointerCapture(e.pointerId); }catch(err){}
-    S.dpadDir=dir; S.tapTarget=null; sndStep();
+    ctlTouchSeen=true;
+    if(ctlEditing){ startControlDrag(e,joy,"joyPos"); return; }
+    if(ctlConfigOpen) return;
+    try{ joy.setPointerCapture(e.pointerId); }catch(err){}
+    S.joy.active=true; S.joy.id=e.pointerId;
+    S.tapTarget=null; S.pointer.active=false;
+    joy.classList.add("active");
+    updateJoystickFromEvent(e);
+    if(audioCtx&&audioCtx.state==="suspended") audioCtx.resume();
   });
-  function release(){ if(S.dpadDir===dir) S.dpadDir=null; }
-  btn.addEventListener("pointerup",release);
-  btn.addEventListener("pointercancel",release);
-});
-(function(){
-  var tb=$("traceBtn");
+  joy.addEventListener("pointermove",function(e){
+    if(moveControlDrag(e)) return;
+    if(!S.joy.active||e.pointerId!==S.joy.id) return;
+    e.preventDefault();
+    updateJoystickFromEvent(e);
+  });
+  function joyEnd(e){
+    if(endControlDrag(e)) return;
+    if(e.pointerId!==S.joy.id) return;
+    resetJoystick();
+  }
+  joy.addEventListener("pointerup",joyEnd);
+  joy.addEventListener("pointercancel",joyEnd);
+  /* botón de trazo: su propio pointerId (el otro pulgar) */
   tb.addEventListener("pointerdown",function(e){
     e.preventDefault();
+    ctlTouchSeen=true;
+    if(ctlEditing){ startControlDrag(e,tb,"tracePos"); return; }
+    if(ctlConfigOpen) return;
     try{ tb.setPointerCapture(e.pointerId); }catch(err){}
-    addHold("dpad");
+    tracePointerId=e.pointerId;
+    if(CTRL.mode==="alternar") toggleTrace();      /* un clic enciende/apaga */
+    else addHold("traceBtn");                      /* mantener presionado */
+    if(audioCtx&&audioCtx.state==="suspended") audioCtx.resume();
   });
-  function release(){ removeHold("dpad"); }
-  tb.addEventListener("pointerup",release);
-  tb.addEventListener("pointercancel",release);
+  tb.addEventListener("pointermove",function(e){ moveControlDrag(e); });
+  function traceEnd(e){
+    if(endControlDrag(e)) return;
+    if(e.pointerId!==tracePointerId) return;
+    tracePointerId=null;
+    if(CTRL.mode==="mantener") removeHold("traceBtn"); /* soltar: regreso si ibas trazando */
+  }
+  tb.addEventListener("pointerup",traceEnd);
+  tb.addEventListener("pointercancel",traceEnd);
+  /* teclado sobre el botón (Enter/Espacio con foco) en modo alternar */
+  tb.addEventListener("click",function(e){
+    if(e.detail===0 && CTRL.mode==="alternar" && !ctlConfigOpen && !ctlEditing) toggleTrace();
+  });
+  /* primer toque en cualquier parte: en automático aparecen los controles */
+  document.addEventListener("pointerdown",function(e){
+    if(e.pointerType==="touch"&&!ctlTouchSeen){ ctlTouchSeen=true; applyControls(); }
+  },true);
+  window.addEventListener("resize",applyControls);
+  window.addEventListener("orientationchange",function(){ setTimeout(applyControls,60); });
 })();
+/* --- panel de configuración --- */
+function openControlConfig(){
+  if(ctlConfigOpen) return;
+  ctlConfigOpen=true;
+  ctlWasPaused=S.paused;
+  if(S.startedGame&&!S.onStart&&!S.over) S.paused=true; /* configurar sin que te maten */
+  resetJoystick();
+  document.body.classList.add("ctl-config-open");
+  $("ctlConfig").classList.add("show");
+  applyControls(); /* se ven en vivo sobre el juego */
+}
+function closeControlConfig(){
+  ctlConfigOpen=false; ctlEditing=false;
+  document.body.classList.remove("ctl-config-open","ctl-editing");
+  $("ctlConfig").classList.remove("show");
+  $("ctlEditBar").classList.remove("show");
+  if(S.startedGame&&!S.onStart&&!S.over&&
+     !$("overlay").classList.contains("show")&&!$("celebrate").classList.contains("show")){
+    S.paused=ctlWasPaused;
+  }
+  applyControls(); updateHUD();
+}
+function startEditPositions(){
+  ctlEditing=true;
+  document.body.classList.add("ctl-editing");
+  $("ctlConfig").classList.remove("show");
+  $("ctlEditBar").classList.add("show");
+  applyControls();
+}
+function endEditPositions(){
+  ctlEditing=false;
+  document.body.classList.remove("ctl-editing");
+  $("ctlEditBar").classList.remove("show");
+  $("ctlConfig").classList.add("show");
+  saveControls(); applyControls();
+}
+$("controlsBtn").addEventListener("click",openControlConfig);
+$("controlsBtnMenu").addEventListener("click",function(){ closeMenu(); openControlConfig(); });
+$("controlsBtnStart").addEventListener("click",openControlConfig);
+$("ctlClose").addEventListener("click",closeControlConfig);
+$("ctlDone").addEventListener("click",closeControlConfig);
+$("ctlEditPos").addEventListener("click",startEditPositions);
+$("ctlEditDone").addEventListener("click",endEditPositions);
+$("ctlModeHold").addEventListener("click",function(){ setTraceMode("mantener"); });
+$("ctlModeToggle").addEventListener("click",function(){ setTraceMode("alternar"); });
+$("ctlShow").addEventListener("change",function(){
+  CTRL.show=this.value; saveControls(); applyControls();
+});
+$("ctlSize").addEventListener("input",function(){
+  CTRL.size=clampNum(this.value/100,0.7,1.65,1); saveControls(); applyControls();
+});
+$("ctlTransp").addEventListener("input",function(){
+  CTRL.transparency=clampNum(this.value/100,0,0.7,0.12); saveControls(); applyControls();
+});
+$("ctlReset").addEventListener("click",function(){
+  CTRL.size=CTRL_DEFAULTS.size;
+  CTRL.transparency=CTRL_DEFAULTS.transparency;
+  CTRL.joyPos={x:CTRL_DEFAULTS.joyPos.x,y:CTRL_DEFAULTS.joyPos.y};
+  CTRL.tracePos={x:CTRL_DEFAULTS.tracePos.x,y:CTRL_DEFAULTS.tracePos.y};
+  saveControls(); applyControls();
+  toast("🎮 Controles restablecidos a su posición de fábrica.");
+});
 
 /* Puntero sobre el tablero */
 function pointerPos(e){
@@ -3881,7 +4476,7 @@ function buildPairOptions(){
   NIVELES.forEach(function(n,i){
     var o=document.createElement("option"); o.value=String(i);
     var keep=S.level; S.level=i+1; var cfg=configNivel(); S.level=keep;
-    o.textContent="Nivel "+(i+1)+" · Etapa "+cfg.etapa+" "+cfg.etapaCfg.icono+
+    o.textContent="Nivel "+(i+1)+" "+cfg.estrellas+" · Mundo "+cfg.etapa+" "+cfg.etapaCfg.icono+
       " · "+cfg.nombre+"  ("+cfg.nombrePrimera+" ➜ 🔒 ???)";
     pairSel.appendChild(o);
   });
@@ -3947,13 +4542,15 @@ function buildLevelGrid(){
       head.style.borderColor=et.colores.acento;
       var desde=(cfg.etapa-1)*3+1, hasta=Math.min(cfg.etapa*3,NIVELES.length);
       head.innerHTML=
-        "<div class=\"stage-title\">🏰 Etapa "+cfg.etapa+": "+et.icono+" "+et.nombre+
+        "<div class=\"stage-title\">🏰 Mundo "+cfg.etapa+": "+et.icono+" "+et.nombre+
         "<span class=\"stage-dots\">"+
         "<i style=\"background:"+et.colores.acento+"\"></i>"+
         "<i style=\"background:"+et.colores.principal+"\"></i>"+
         "<i style=\"background:"+et.colores.secundario+"\"></i>"+
         "<i style=\"background:"+et.colores.claro+"\"></i></span></div>"+
-        "<div class=\"stage-sub\">Niveles "+desde+" a "+hasta+" · Jefe protagonista: "+
+        "<div class=\"stage-sub\">Niveles "+desde+" a "+hasta+" · ⭐ el "+desde+
+        " es el más fácil del mundo, ⭐⭐ sube y ⭐⭐⭐ el "+hasta+" es el más difícil"+
+        " · Jefe protagonista: "+
         TIPOS_ENEMIGO[et.tipoJefe].icono+" "+TIPOS_ENEMIGO[et.tipoJefe].nombre+
         " · "+et.tema+"<br>"+et.habilidadJefe+"</div>";
       grid.appendChild(head);
@@ -3965,8 +4562,12 @@ function buildLevelGrid(){
     var jefeTxt=cfg.jefe
       ? "👑 Jefe: "+(cfg.nombreJefe||TIPOS_ENEMIGO[cfg.jefe].nombre)
       : "Sin jefe";
-    b.innerHTML="<span class=\"stage-tag\">Etapa "+cfg.etapa+" "+cfg.etapaCfg.icono+" · Nivel "+num+"</span>"+
+    var totalMini=CLAVES_ENEMIGO.reduce(function(a,t){ return a+cfg.enemigos[t]; },0);
+    b.innerHTML="<span class=\"stage-tag\">Mundo "+cfg.etapa+" "+cfg.etapaCfg.icono+" · Nivel "+num+
+      " · "+cfg.estrellas+(cfg.posicion===1?" el más fácil":cfg.posicion===3?" el más difícil":"")+"</span>"+
       cfg.nombre+
+      "<small>"+cfg.estrellas+" "+totalMini+" mini-enemigos · jefe "+cfg.jefeVidas+
+      " vidas · velocidad ×"+cfg.velocidad+"</small>"+
       "<small>"+cfg.nombrePrimera+" ➜ 🔒 ???</small>"+
       "<small>💀 Mala: "+cfg.nombreMala+"</small>"+
       "<small>"+jefeTxt+"</small>"+
@@ -4120,6 +4721,7 @@ function frame(now){
     if(!S.paused){ moveEnemies(dt); }
   }
   draw();
+  updateTraceUI();
   requestAnimationFrame(frame);
 }
 /* Gancho de prueba (no afecta el juego): permite verificar desde
@@ -4133,6 +4735,10 @@ window.QIX_DOBLE_IMAGEN={ S:S, NIVELES:NIVELES, ETAPAS:ETAPAS, configNivel:confi
   closeTrail:closeTrail, killCoveredEnemies:killCoveredEnemies,
   spawnEnemies:spawnEnemies, moveEnemies:moveEnemies, bossEnemy:bossEnemy,
   renderImages:renderImages, drawBadScene:drawBadScene, startGame:startGame,
+  CTRL:CTRL, applyControls:applyControls, saveControls:saveControls,
+  loadControls:loadControls, toggleTrace:toggleTrace, setTraceMode:setTraceMode,
+  addHold:addHold, removeHold:removeHold, movePlayer:movePlayer,
+  metaActual:metaActual, drenajeActual:drenajeActual, recuperacionActual:recuperacionActual,
   draw:draw, buildLevelGrid:buildLevelGrid, buildPairOptions:buildPairOptions, selectLevel:selectLevel,
   imgA:imgA, imgB:imgB, imgBad:imgBad };
 /* Arranque: pantalla de inicio, con las imágenes de código mientras
@@ -4144,6 +4750,7 @@ resetField();
 updateHUD();
 updateOwnUI();
 probeFolder();
+applyControls();
 showStart();
 requestAnimationFrame(frame);
 </script>
